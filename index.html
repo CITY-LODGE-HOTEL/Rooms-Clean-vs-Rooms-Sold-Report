@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rooms Cleaned vs Rooms Sold &amp; HK Handover — City Lodge Hotel GrandWest</title>
+  <style>
+    :root {
+      --cl-red: #C8102E;
+      --cl-red-dark: #9E0B22;
+      --cl-dark: #1E293B;
+      --cl-slate: #475569;
+      --cl-muted: #64748B;
+      --cl-bg: #F1F5F9;
+      --cl-card: #FFFFFF;
+      --cl-border: #CBD5E1;
+      --cl-soft: #F8FAFC;
+      --cl-ok-bg: #ECFDF5;
+      --cl-ok-border: #10B981;
+      --cl-ok-text: #065F46;
+      --cl-err-bg: #FEF2F2;
+      --cl-err-border: #EF4444;
+      --cl-err-text: #991B1B;
+      --cl-warn-bg: #FFFBEB;
+      --cl-warn-border: #F59E0B;
+      --cl-warn-text: #92400E;
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 4mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      background: var(--cl-bg);
+      color: var(--cl-dark);
+      padding: 8px;
+    }
+
+    .sheet {
+      max-width: 1420px;
+      margin: 0 auto;
+      background: var(--cl-card);
+      border: 1px solid var(--cl-border);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    /* Header */
+    .brand-strip {
+      display: grid;
+      grid-template-columns: 1fr auto 1.15fr;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-bottom: 3px solid var(--cl-red);
+      background: #FFFFFF;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-left img {
+      height: 36px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-fallback {
+      display: none;
+      background: var(--cl-red);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.65rem;
+      line-height: 1.1;
+      padding: 5px 7px;
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    .hotel-name { font-size: 0.92rem; font-weight: 700; }
+    .hotel-sub { font-size: 0.68rem; color: var(--cl-muted); }
+
+    .header-center { text-align: center; }
+    .header-center h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: var(--cl-dark);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-print-1 { background: #0F172A; color: #FFFFFF; }
+    .btn-print-2 { background: var(--cl-red); color: #FFFFFF; }
+    .btn-print-1:hover:not(:disabled) { background: #334155; }
+    .btn-print-2:hover:not(:disabled) { background: var(--cl-red-dark); }
+    button:disabled { background: #94A3B8 !important; cursor: not-allowed; opacity: 0.85; }
+    .btn-reset { background: #E2E8F0; color: var(--cl-dark); }
+    .btn-lock { background: #334155; color: #FFFFFF; }
+    .btn-lock.unlocked { background: #0F766E; }
+    .btn-mini { padding: 3px 8px; font-size: 0.68rem; background: #E2E8F0; color: var(--cl-dark); border-radius: 4px; }
+    .btn-del-row { background: #FEE2E2; color: #991B1B; padding: 2px 6px; font-size: 0.66rem; border-radius: 4px; }
+
+    /* Top Tabs */
+    .tab-bar {
+      display: flex;
+      background: #E2E8F0;
+      padding: 5px 14px 0;
+      gap: 6px;
+      border-bottom: 1px solid var(--cl-border);
+    }
+
+    .tab-btn {
+      padding: 7px 16px;
+      border-radius: 7px 7px 0 0;
+      background: #CBD5E1;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      border: 1px solid transparent;
+      border-bottom: none;
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--cl-red-dark);
+      border-color: var(--cl-border);
+      position: relative;
+      top: 1px;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Status Banner */
+    .balance-banner {
+      margin: 7px 14px 0;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--cl-err-border);
+      background: var(--cl-err-bg);
+      color: var(--cl-err-text);
+      font-size: 0.77rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .balance-banner.balanced {
+      border-color: var(--cl-ok-border);
+      background: var(--cl-ok-bg);
+      color: var(--cl-ok-text);
+    }
+
+    .balance-banner.partial {
+      border-color: var(--cl-warn-border);
+      background: var(--cl-warn-bg);
+      color: var(--cl-warn-text);
+    }
+
+    .abcd-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.88);
+      border: 1px solid currentColor;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    /* Main Layout: Rooms Clean */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 0.72fr;
+      gap: 8px;
+      padding: 8px 14px 10px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--cl-border);
+      border-radius: 6px;
+      background: #FFFFFF;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .panel:last-child { margin-bottom: 0; }
+
+    .panel-header {
+      background: var(--cl-dark);
+      color: #FFFFFF;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-header.sub { background: #334155; font-size: 0.67rem; }
+    .panel-body { padding: 6px 8px; }
+
+    .recon-row {
+      display: grid;
+      grid-template-columns: 1fr 64px;
+      gap: 6px;
+      align-items: center;
+      padding: 3px 0;
+      border-bottom: 1px solid #E2E8F0;
+      font-size: 0.72rem;
+    }
+
+    .recon-row:last-child { border-bottom: none; }
+    .recon-label { font-weight: 600; line-height: 1.2; }
+    .recon-sub { display: block; font-size: 0.61rem; font-weight: 400; color: var(--cl-muted); }
+    .auto-tag {
+      font-size: 0.58rem;
+      background: #DBEAFE;
+      color: #1E40AF;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: 800;
+      margin-left: 4px;
+    }
+
+    .room-note {
+      width: 100%;
+      margin-top: 2px;
+      padding: 2px 5px;
+      border: 1px solid #E2E8F0;
+      border-radius: 3px;
+      font-size: 0.65rem;
+      background: #F8FAFC;
+    }
+
+    .num-input {
+      width: 100%;
+      padding: 3px 5px;
+      border: 1px solid var(--cl-border);
+      border-radius: 4px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 0.75rem;
+      background: #FFFFFF;
+    }
+
+    .num-input[readonly],
+    .num-input:disabled {
+      background: #F1F5F9;
+      color: #0F172A;
+    }
+
+    .total-row {
+      display: grid;
+      grid-template-columns: 1fr 24px 64px;
+      gap: 6px;
+      align-items: center;
+      padding: 4px 6px;
+      margin-top: 4px;
+      border-radius: 4px;
+      background: #FFF5F6;
+      border: 1.5px solid var(--cl-red);
+      color: var(--cl-red-dark);
+      font-size: 0.73rem;
+      font-weight: 800;
+    }
+
+    .letter-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 20px;
+      border-radius: 4px;
+      background: var(--cl-dark);
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .total-val { text-align: right; font-size: 0.82rem; }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 4px;
+      padding: 4px;
+      background: var(--cl-soft);
+      border: 1px solid #E2E8F0;
+      border-radius: 4px;
+    }
+
+    .mini-cell label {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--cl-slate);
+      text-align: center;
+      margin-bottom: 2px;
+    }
+
+    .explain-table { width: 100%; border-collapse: collapse; margin-top: 3px; }
+    .explain-table th {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      color: var(--cl-muted);
+      text-align: left;
+      padding: 2px 3px;
+      border-bottom: 1px solid var(--cl-border);
+    }
+    .explain-table td { padding: 2px; }
+    .explain-table input, .explain-table textarea {
+      width: 100%;
+      padding: 2px 4px;
+      border: 1px solid #CBD5E1;
+      border-radius: 3px;
+      font-size: 0.67rem;
+    }
+
+    .instructions-box {
+      font-size: 0.66rem;
+      color: var(--cl-slate);
+      line-height: 1.3;
+      background: var(--cl-soft);
+      border: 1px solid #E2E8F0;
+      border-radius: 4px;
+      padding: 5px 6px;
+    }
+
+    .check-list label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 2px 0;
+    }
+
+    .sig-box {
+      border-top: 1.5px solid var(--cl-dark);
+      margin-top: 20px;
+      padding-top: 2px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--cl-slate);
+      text-transform: uppercase;
+    }
+
+    .date-input {
+      width: 100%;
+      padding: 3px 6px;
+      border: 1px solid var(--cl-border);
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* Printed Variance Explanation Box */
+    .variance-explain-display {
+      display: none;
+      margin: 4px 14px 0;
+      padding: 5px 10px;
+      border: 1.5px solid var(--cl-warn-border);
+      background: var(--cl-warn-bg);
+      color: #78350F;
+      border-radius: 5px;
+      font-size: 0.72rem;
+    }
+    .variance-explain-display.has-text { display: block; }
+
+    /* HK HANDOVER TAB */
+    .hk-wrap {
+      padding: 10px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hk-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: var(--cl-soft);
+      border: 1px solid var(--cl-border);
+      border-radius: 6px;
+      padding: 7px 10px;
+    }
+
+    .hk-meta label {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--cl-slate);
+      margin-bottom: 2px;
+    }
+
+    .gsa-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .gsa-table th {
+      background: #F1F5F9;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--cl-slate);
+      padding: 5px 6px;
+      border: 1px solid var(--cl-border);
+      text-align: left;
+    }
+
+    .gsa-table td {
+      padding: 3px 4px;
+      border: 1px solid #E2E8F0;
+    }
+
+    .gsa-table input {
+      width: 100%;
+      padding: 3px 5px;
+      border: 1px solid #CBD5E1;
+      border-radius: 3px;
+      font-size: 0.74rem;
+    }
+
+    .gsa-table .num { text-align: right; font-weight: 700; }
+
+    .gsa-totals td {
+      background: #FFF5F6;
+      font-weight: 800;
+      font-size: 0.78rem;
+      color: var(--cl-red-dark);
+      padding: 5px 6px;
+    }
+
+    .hk-bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .hk-cert {
+      font-size: 0.72rem;
+      font-style: italic;
+      color: var(--cl-slate);
+      text-align: center;
+      padding: 6px;
+      background: var(--cl-soft);
+      border: 1px solid var(--cl-border);
+      border-radius: 5px;
+    }
+
+    .hk-sigs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      padding-top: 8px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 18px;
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+    }
+
+    .modal h3 { margin-bottom: 6px; font-size: 1rem; }
+    .modal p { font-size: 0.78rem; color: var(--cl-slate); margin-bottom: 10px; }
+
+    .pin-input {
+      width: 100%;
+      font-size: 1.3rem;
+      letter-spacing: 8px;
+      text-align: center;
+      padding: 7px;
+      border: 2px solid var(--cl-border);
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .modal textarea {
+      width: 100%;
+      min-height: 82px;
+      padding: 8px;
+      border: 1.5px solid var(--cl-border);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .pin-error { color: var(--cl-red); font-size: 0.74rem; min-height: 16px; margin-bottom: 6px; }
+    .modal-actions { display: flex; gap: 8px; }
+    .modal-actions button { flex: 1; }
+
+    @media (max-width: 1050px) {
+      .brand-strip, .workspace, .hk-bottom-grid, .hk-meta { grid-template-columns: 1fr; }
+      .toolbar { justify-content: flex-start; }
+    }
+
+    /* SINGLE-PAGE FULL A4 LANDSCAPE PRINT */
+    @media print {
+      @page { size: A4 landscape; margin: 4mm; }
+      html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: hidden !important;
+      }
+      .sheet {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        border-radius: 4px !important;
+      }
+      .toolbar, .tab-bar, .btn-mini, .btn-del-row, .col-action, .modal-backdrop {
+        display: none !important;
+      }
+      .brand-strip {
+        grid-template-columns: 1fr 1.2fr !important;
+        padding: 5px 10px !important;
+      }
+      .brand-left img { height: 28px !important; }
+      .header-center h1 { font-size: 0.94rem !important; }
+      .balance-banner {
+        margin: 4px 10px 0 !important;
+        padding: 3px 8px !important;
+        font-size: 0.69rem !important;
+      }
+      .workspace {
+        display: grid !important;
+        grid-template-columns: 1.15fr 1.15fr 0.72fr !important;
+        gap: 6px !important;
+        padding: 6px 10px !important;
+      }
+      .panel { margin-bottom: 5px !important; }
+      .panel-header { padding: 3px 6px !important; font-size: 0.65rem !important; }
+      .panel-body { padding: 4px 6px !important; }
+      .recon-row { padding: 2px 0 !important; font-size: 0.66rem !important; }
+      .room-note { font-size: 0.6rem !important; padding: 1px 3px !important; }
+      .num-input { font-size: 0.68rem !important; padding: 2px 4px !important; }
+      .total-row { padding: 3px 5px !important; font-size: 0.68rem !important; }
+      .sig-box { margin-top: 17px !important; font-size: 0.62rem !important; }
+      .hk-wrap { padding: 6px 10px !important; gap: 6px !important; }
+      .gsa-table th, .gsa-table td { padding: 2px 4px !important; font-size: 0.68rem !important; }
+      input, textarea { color: #0F172A !important; background: #FFFFFF !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <!-- HEADER -->
+    <div class="brand-strip">
+      <div class="brand-left">
+        <img src="./logo.png" alt="City Lodge Hotel GrandWest Logo"
+             onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';" />
+        <div id="logoFallback" class="brand-fallback">CITY LODGE<br>GRANDWEST</div>
+        <div>
+          <div class="hotel-name">City Lodge Hotel GrandWest</div>
+          <div class="hotel-sub">Daily Rooms Reconciliation &bull; Single Landscape A4</div>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <h1>Rooms Cleaned vs Rooms Sold Report</h1>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" class="btn-lock" id="pinLockBtn" onclick="togglePinLock()">PIN: Locked</button>
+        <button type="button" class="btn-reset" onclick="resetAll()">Clear</button>
+        <button type="button" class="btn-print-1" id="print1Btn" onclick="firstPrint()" disabled>1st Print (A=B=C)</button>
+        <button type="button" class="btn-print-2" id="print2Btn" onclick="secondPrint()" disabled>2nd Print (Late Shift)</button>
+      </div>
+    </div>
+
+    <!-- TWO TOP TABS -->
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" id="tabBtnRecon" onclick="switchTab('recon')">Rooms Clean</button>
+      <button type="button" class="tab-btn" id="tabBtnHk" onclick="switchTab('hk')">HK Handover</button>
+    </div>
+
+    <!-- LIVE STATUS BANNER -->
+    <div class="balance-banner" id="balanceBanner">
+      <span id="balanceMsg">1st Print requires A, B &amp; C to balance. Complete HK Handover tab for Section D.</span>
+      <div class="abcd-pills">
+        <span class="pill" id="pillA">A: 0</span>
+        <span class="pill" id="pillB">B: 0</span>
+        <span class="pill" id="pillC">C: 0</span>
+        <span class="pill" id="pillD">D: 0</span>
+      </div>
+    </div>
+
+    <div class="variance-explain-display" id="varianceExplainDisplay">
+      <strong>Late Shift Variance Explanation (2nd Print):</strong>
+      <span id="varianceExplainText"></span>
+    </div>
+
+    <!-- TAB 1: ROOMS CLEAN -->
+    <div class="tab-pane active" id="paneRecon">
+      <div class="workspace">
+        <!-- LEFT: ROOMS SOLD BALANCING REPORT (A) -->
+        <div>
+          <div class="panel">
+            <div class="panel-header">Rooms Sold Balancing Report (Part A)</div>
+            <div class="panel-body">
+              <div class="recon-row">
+                <div class="recon-label">Rooms Charged as per DBS</div>
+                <input type="number" class="num-input" id="dbsCharged" value="0" oninput="recalc()" />
+              </div>
+
+              <div class="recon-row">
+                <div class="recon-label">
+                  1. Less Manual Charges (Posting Journal 95–96)
+                  <span class="recon-sub">Please attach report</span>
+                  <input type="text" class="room-note" id="note1" placeholder="Room numbers / ***" />
+                </div>
+                <input type="number" class="num-input" id="lessManual9596" value="0" oninput="recalc()" />
+              </div>
+
+              <div class="recon-row">
+                <div class="recon-label">
+                  2. Less Manual Charges for #YPO (Posting Journal 94)
+                  <span class="recon-sub">Please attach report</span>
+                  <input type="text" class="room-note" id="note2" placeholder="Room numbers / ***" />
+                </div>
+                <input type="number" class="num-input" id="lessYpo94" value="0" oninput="recalc()" />
+              </div>
+
+              <div class="recon-row">
+                <div class="recon-label">
+                  3. Add Adjustment (Posting Journal 95–96)
+                  <span class="recon-sub">Please attach report</span>
+                  <input type="text" class="room-note" id="note3" placeholder="Room numbers / ***" />
+                </div>
+                <input type="number" class="num-input" id="addAdj" value="0" oninput="recalc()" />
+              </div>
+
+              <div class="recon-row">
+                <div class="recon-label">
+                  4. Add any rolled rooms for the previous day
+                  <input type="text" class="room-note" id="note4" placeholder="Room numbers / ***" />
+                </div>
+                <input type="number" class="num-input" id="addRolledPrev" value="0" oninput="recalc()" />
+              </div>
+
+              <div class="recon-row">
+                <div class="recon-label">
+                  5. Add Rooms not charged (Comp / Late Departures / VD Rooms)
+                  <input type="text" class="room-note" id="note5" placeholder="Room numbers / ***" />
+                </div>
+                <input type="number" class="num-input" id="addNotCharged" value="0" oninput="recalc()" />
+              </div>
+
+              <div class="recon-row">
+                <div class="recon-label">
+                  6. Rooms checked in after night audit (Posting Journal 95–96)
+                  <input type="text" class="room-note" id="note6" placeholder="Room numbers / ***" />
+                </div>
+                <input type="number" class="num-input" id="addAfterAudit" value="0" oninput="recalc()" />
+              </div>
+
+              <div class="total-row">
+                <span>Rooms to be cleaned as per Part B</span>
+                <span class="letter-badge">A</span>
+                <span class="total-val" id="totalA">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIDDLE: HOUSE COUNT (B), INITIAL COUNT (C), LATE MANAGER HANDOVER (D) -->
+        <div>
+          <div class="panel">
+            <div class="panel-header">House Count (Report Attached)</div>
+            <div class="panel-body">
+              <div class="recon-row">
+                <div class="recon-label">Total Hotel Rooms</div>
+                <input type="number" class="num-input" id="totalHotelRooms" value="176" disabled oninput="recalc()" />
+              </div>
+              <div class="recon-row">
+                <div class="recon-label">Less VC Not Checked</div>
+                <input type="number" class="num-input" id="vcNotChecked" value="0" oninput="recalc()" />
+              </div>
+              <div class="recon-row">
+                <div class="recon-label">Less VC Rooms / OC Rooms / Out of Order</div>
+                <input type="number" class="num-input" id="vcOcOoo" value="0" oninput="recalc()" />
+              </div>
+
+              <div class="mini-grid">
+                <div class="mini-cell">
+                  <label for="hcVd">VD</label>
+                  <input type="number" class="num-input" id="hcVd" value="0" oninput="recalc()" />
+                </div>
+                <div class="mini-cell">
+                  <label for="hcRr">RR</label>
+                  <input type="number" class="num-input" id="hcRr" value="0" oninput="recalc()" />
+                </div>
+                <div class="mini-cell">
+                  <label for="hcOd">OD</label>
+                  <input type="number" class="num-input" id="hcOd" value="0" oninput="recalc()" />
+                </div>
+                <div class="mini-cell">
+                  <label for="hcDo">DO</label>
+                  <input type="number" class="num-input" id="hcDo" value="0" oninput="recalc()" />
+                </div>
+              </div>
+
+              <div class="total-row">
+                <span>Total (VD + RR + OD + DO)</span>
+                <span class="letter-badge">B</span>
+                <span class="total-val" id="totalB">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header sub">Initial Count</div>
+            <div class="panel-body">
+              <div class="recon-row">
+                <div class="recon-label">Total Rooms</div>
+                <input type="number" class="num-input" id="icTotalRooms" value="176" readonly />
+              </div>
+              <div class="recon-row">
+                <div class="recon-label">Less VC / Resting Rooms Checked</div>
+                <input type="number" class="num-input" id="icLessVc" value="0" readonly />
+              </div>
+              <div class="total-row">
+                <span>Total Rooms − Less VC / Resting Rooms Checked</span>
+                <span class="letter-badge">C</span>
+                <span class="total-val" id="totalC">176</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header sub">
+              <span>Late Manager Handover from Housekeeping</span>
+              <span style="font-size:0.6rem;opacity:0.85;">Auto-pulled from HK Handover</span>
+            </div>
+            <div class="panel-body">
+              <div class="recon-row">
+                <div class="recon-label">Number of rooms cleaned by housekeeping <span class="auto-tag">AUTO</span></div>
+                <input type="number" class="num-input" id="hkCleaned" value="0" readonly />
+              </div>
+              <div class="recon-row">
+                <div class="recon-label">Do Not Disturb <span class="auto-tag">AUTO</span></div>
+                <input type="number" class="num-input" id="hkDnd" value="0" readonly />
+              </div>
+              <div class="recon-row">
+                <div class="recon-label">Found Clean <span class="auto-tag">AUTO</span></div>
+                <input type="number" class="num-input" id="hkFoundClean" value="0" readonly />
+              </div>
+              <div class="recon-row">
+                <div class="recon-label">No Service <span class="auto-tag">AUTO</span></div>
+                <input type="number" class="num-input" id="hkNoService" value="0" readonly />
+              </div>
+              <div class="recon-row">
+                <div class="recon-label">Late Departure / Extended <span class="auto-tag">AUTO</span></div>
+                <input type="number" class="num-input" id="hkLateDep" value="0" readonly />
+              </div>
+              <div class="recon-row">
+                <div class="recon-label">Out of Order <span class="auto-tag">AUTO</span></div>
+                <input type="number" class="num-input" id="hkOoo" value="0" readonly />
+              </div>
+              <div class="recon-row">
+                <div class="recon-label">Day Use <span class="auto-tag">AUTO</span></div>
+                <input type="number" class="num-input" id="hkDayUse" value="0" readonly />
+              </div>
+              <div class="recon-row">
+                <div class="recon-label">Rolled Rooms <span class="auto-tag">AUTO</span></div>
+                <input type="number" class="num-input" id="hkRolled" value="0" readonly />
+              </div>
+              <div class="recon-row" style="background:#F8FAFC;font-weight:800;padding:3px 4px;">
+                <div class="recon-label">Subtotal of rooms not cleaned</div>
+                <input type="number" class="num-input" id="hkNotCleanedSub" value="0" readonly />
+              </div>
+              <div class="total-row">
+                <span>Total (Cleaned + Not Cleaned)</span>
+                <span class="letter-badge">D</span>
+                <span class="total-val" id="totalD">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: DATE, INSTRUCTIONS, ATTACHMENTS & SIGN-OFFS -->
+        <div>
+          <div class="panel">
+            <div class="panel-header">Report Date &amp; Instructions</div>
+            <div class="panel-body">
+              <label style="font-size:0.65rem;font-weight:700;text-transform:uppercase;color:var(--cl-slate);display:block;margin-bottom:2px;">DBS Date</label>
+              <input type="date" id="reportDate" class="date-input" style="margin-bottom:6px;" oninput="syncDates()" />
+              <div class="instructions-box">
+                <strong>Instructions:</strong> Whenever possible list room numbers under the relevant sections. For extensive lists, state <strong>***</strong> to indicate the list is attached.
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header sub">Please Attach</div>
+            <div class="panel-body check-list">
+              <label><input type="checkbox" /> 1) House Count</label>
+              <label><input type="checkbox" /> 2) Room Status Report</label>
+              <label><input type="checkbox" /> 3) Posting Journal 94–99</label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header sub">Any VD (4) or "Other" (5) Explanation</div>
+            <div class="panel-body">
+              <table class="explain-table">
+                <thead>
+                  <tr><th style="width:30%;">Room</th><th>Reason</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><input type="text" /></td><td><input type="text" /></td></tr>
+                  <tr><td><input type="text" /></td><td><input type="text" /></td></tr>
+                  <tr><td><input type="text" /></td><td><input type="text" /></td></tr>
+                  <tr><td><input type="text" /></td><td><input type="text" /></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header sub">Sign-Offs</div>
+            <div class="panel-body">
+              <div class="sig-box" style="margin-top:15px;">Duty Manager</div>
+              <div class="sig-box">Night Auditor (1st Print)</div>
+              <div class="sig-box">Late Duty Manager (2nd Print)</div>
+              <div class="sig-box">GM Reviewed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: HK HANDOVER -->
+    <div class="tab-pane" id="paneHk">
+      <div class="hk-wrap">
+        <div class="hk-meta">
+          <div>
+            <label for="hkDateCleaned">Date (Rooms Cleaned)</label>
+            <input type="date" id="hkDateCleaned" class="date-input" />
+          </div>
+          <div>
+            <label for="hkDay">Day</label>
+            <input type="text" id="hkDay" class="date-input" placeholder="e.g. Saturday" />
+          </div>
+          <div>
+            <label for="hkRefDbsDate">Refers to DBS Date</label>
+            <input type="date" id="hkRefDbsDate" class="date-input" readonly />
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:0;">
+          <div class="panel-header">
+            <span>Housekeeping Rooms Cleaned Handover (GSA Detail)</span>
+            <button type="button" class="btn-mini" onclick="addGsaRow()">+ Add GSA Row</button>
+          </div>
+          <div class="panel-body">
+            <table class="gsa-table">
+              <thead>
+                <tr>
+                  <th style="width:20%;">GSA</th>
+                  <th style="width:14%;">Hours in Restaurant</th>
+                  <th style="width:13%;">Rooms Allocated</th>
+                  <th style="width:13%;">Rooms Cleaned</th>
+                  <th style="width:11%;">Variance</th>
+                  <th>Reason</th>
+                  <th class="col-action" style="width:36px;"></th>
+                </tr>
+              </thead>
+              <tbody id="gsaBody"></tbody>
+              <tfoot>
+                <tr class="gsa-totals">
+                  <td>Totals</td>
+                  <td style="text-align:right;" id="gsaTotHours">0</td>
+                  <td style="text-align:right;" id="gsaTotAlloc">0</td>
+                  <td style="text-align:right;" id="gsaTotClean">0</td>
+                  <td style="text-align:right;" id="gsaTotVar">0</td>
+                  <td colspan="2"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="hk-bottom-grid">
+          <!-- Summary (pulls to Section D) -->
+          <div class="panel" style="margin-bottom:0;">
+            <div class="panel-header sub">Summary (Auto-Pulls to Rooms Clean — Section D)</div>
+            <div class="panel-body">
+              <div class="recon-row"><div class="recon-label">Do Not Disturb</div><input type="number" class="num-input hk-sum-in" id="sumDnd" value="0" min="0" oninput="recalc()" /></div>
+              <div class="recon-row"><div class="recon-label">Found Clean</div><input type="number" class="num-input hk-sum-in" id="sumFoundClean" value="0" min="0" oninput="recalc()" /></div>
+              <div class="recon-row"><div class="recon-label">No Service</div><input type="number" class="num-input hk-sum-in" id="sumNoService" value="0" min="0" oninput="recalc()" /></div>
+              <div class="recon-row"><div class="recon-label">Late Departure / Extended</div><input type="number" class="num-input hk-sum-in" id="sumLateDep" value="0" min="0" oninput="recalc()" /></div>
+              <div class="recon-row"><div class="recon-label">Out of Order</div><input type="number" class="num-input hk-sum-in" id="sumOoo" value="0" min="0" oninput="recalc()" /></div>
+              <div class="recon-row"><div class="recon-label">Day Use</div><input type="number" class="num-input hk-sum-in" id="sumDayUse" value="0" min="0" oninput="recalc()" /></div>
+              <div class="recon-row"><div class="recon-label">#YourPrivateOffice</div><input type="number" class="num-input hk-sum-in" id="sumYpo" value="0" min="0" oninput="recalc()" /></div>
+              <div class="recon-row"><div class="recon-label">Rolled Rooms</div><input type="number" class="num-input hk-sum-in" id="sumRolled" value="0" min="0" oninput="recalc()" /></div>
+              <div class="total-row" id="hkVarCheckRow">
+                <span>Total (must agree to variance total)</span>
+                <span class="letter-badge" id="hkVarBadge">!</span>
+                <span class="total-val" id="hkSumTotal">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Found Clean Reason + Certify + Sigs -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="panel" style="margin-bottom:0;">
+              <div class="panel-header sub">If Found Clean Please Provide Reason Below</div>
+              <div class="panel-body">
+                <table class="explain-table">
+                  <thead><tr><th style="width:28%;">Room</th><th>Reason</th></tr></thead>
+                  <tbody>
+                    <tr><td><input type="text" /></td><td><input type="text" /></td></tr>
+                    <tr><td><input type="text" /></td><td><input type="text" /></td></tr>
+                    <tr><td><input type="text" /></td><td><input type="text" /></td></tr>
+                    <tr><td><input type="text" /></td><td><input type="text" /></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="hk-cert">
+              I certify that I have checked each section report and confirm that the rooms cleaned are as above.
+            </div>
+
+            <div class="hk-sigs">
+              <div class="sig-box">Housekeeper</div>
+              <div class="sig-box">Duty Manager</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supervisor PIN Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal">
+      <h3>Manager Authorization</h3>
+      <p>Enter PIN to edit Total Hotel Rooms (default 176).</p>
+      <input type="password" id="pinInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" />
+      <div class="pin-error" id="pinError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-reset" onclick="closePin()">Cancel</button>
+        <button type="button" class="btn-print-2" onclick="verifyPin()">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2nd Print Variance Explanation Modal -->
+  <div class="modal-backdrop" id="explainModal">
+    <div class="modal">
+      <h3>Explanation Required for 2nd Print</h3>
+      <p id="explainPrompt">Sections A, B, C &amp; D do not balance. Please enter a reason/explanation before printing the late shift handover.</p>
+      <textarea id="varianceExplainInput" placeholder="Explain the variance (e.g., room numbers pending, late checkout, system discrepancy)..."></textarea>
+      <div class="pin-error" id="explainError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-reset" onclick="closeExplainModal()">Cancel</button>
+        <button type="button" class="btn-print-2" onclick="confirmSecondPrintWithExplanation()">Save &amp; Print 2nd Time</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MANAGER_PIN = "1234";
+    let unlocked = false;
+    let savedExplanation = "";
+
+    function n(id) {
+      const el = document.getElementById(id);
+      const v = parseFloat(el ? el.value : 0);
+      return Number.isFinite(v) ? v : 0;
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabBtnRecon").classList.toggle("active", tab === "recon");
+      document.getElementById("tabBtnHk").classList.toggle("active", tab === "hk");
+      document.getElementById("paneRecon").classList.toggle("active", tab === "recon");
+      document.getElementById("paneHk").classList.toggle("active", tab === "hk");
+    }
+
+    function addGsaRow(data = {}) {
+      const tbody = document.getElementById("gsaBody");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" class="gsa-name" placeholder="GSA Name" value="${data.name || ""}" /></td>
+        <td><input type="number" class="num gsa-hrs" min="0" step="0.5" value="${data.hrs ?? 0}" oninput="recalc()" /></td>
+        <td><input type="number" class="num gsa-alloc" min="0" step="1" value="${data.alloc ?? 0}" oninput="recalc()" /></td>
+        <td><input type="number" class="num gsa-clean" min="0" step="1" value="${data.clean ?? 0}" oninput="recalc()" /></td>
+        <td><input type="number" class="num gsa-var" readonly value="0" /></td>
+        <td><input type="text" class="gsa-reason" placeholder="DND / No service / rooms..." value="${data.reason || ""}" /></td>
+        <td class="col-action" style="text-align:center;"><button type="button" class="btn-del-row" onclick="this.closest('tr').remove(); recalc();">×</button></td>
+      `;
+      tbody.appendChild(tr);
+      recalc();
+    }
+
+    function recalc() {
+      // 1. GSA Table Totals
+      let totHrs = 0, totAlloc = 0, totClean = 0, totVar = 0;
+      document.querySelectorAll("#gsaBody tr").forEach(tr => {
+        const hrs = parseFloat(tr.querySelector(".gsa-hrs").value) || 0;
+        const alloc = parseFloat(tr.querySelector(".gsa-alloc").value) || 0;
+        const clean = parseFloat(tr.querySelector(".gsa-clean").value) || 0;
+        const v = alloc - clean;
+        tr.querySelector(".gsa-var").value = v;
+        totHrs += hrs;
+        totAlloc += alloc;
+        totClean += clean;
+        totVar += v;
+      });
+      document.getElementById("gsaTotHours").textContent = totHrs;
+      document.getElementById("gsaTotAlloc").textContent = totAlloc;
+      document.getElementById("gsaTotClean").textContent = totClean;
+      document.getElementById("gsaTotVar").textContent = totVar;
+
+      // 2. HK Summary (auto-pulls into Section D)
+      const dnd = n("sumDnd");
+      const fc = n("sumFoundClean");
+      const ns = n("sumNoService");
+      const ld = n("sumLateDep");
+      const ooo = n("sumOoo");
+      const du = n("sumDayUse");
+      const ypo = n("sumYpo");
+      const rr = n("sumRolled");
+      const hkSummaryTotal = dnd + fc + ns + ld + ooo + du + ypo + rr;
+
+      document.getElementById("hkSumTotal").textContent = hkSummaryTotal;
+      const hkBadge = document.getElementById("hkVarBadge");
+      if (hkSummaryTotal === totVar) {
+        hkBadge.textContent = "✓";
+        hkBadge.style.background = "#065F46";
+      } else {
+        hkBadge.textContent = "!";
+        hkBadge.style.background = "#991B1B";
+      }
+
+      // Auto-populate Section D on Rooms Clean tab
+      document.getElementById("hkCleaned").value = totClean;
+      document.getElementById("hkDnd").value = dnd;
+      document.getElementById("hkFoundClean").value = fc;
+      document.getElementById("hkNoService").value = ns;
+      document.getElementById("hkLateDep").value = ld;
+      document.getElementById("hkOoo").value = ooo;
+      document.getElementById("hkDayUse").value = du;
+      document.getElementById("hkRolled").value = rr;
+
+      // 3. Part A
+      const A = n("dbsCharged")
+        - n("lessManual9596")
+        - n("lessYpo94")
+        + n("addAdj")
+        + n("addRolledPrev")
+        + n("addNotCharged")
+        + n("addAfterAudit");
+
+      // 4. Part B
+      const B = n("hcVd") + n("hcRr") + n("hcOd") + n("hcDo");
+
+      // 5. Part C
+      const totalRooms = n("totalHotelRooms") || 176;
+      const lessVcChecked = n("vcNotChecked") + n("vcOcOoo");
+      const C = totalRooms - lessVcChecked;
+      document.getElementById("icTotalRooms").value = totalRooms;
+      document.getElementById("icLessVc").value = lessVcChecked;
+
+      // 6. Part D
+      const notCleanedSub = dnd + fc + ns + ld + ooo + du + rr;
+      const D = totClean + notCleanedSub;
+      document.getElementById("hkNotCleanedSub").value = notCleanedSub;
+
+      // Display Totals
+      document.getElementById("totalA").textContent = A;
+      document.getElementById("totalB").textContent = B;
+      document.getElementById("totalC").textContent = C;
+      document.getElementById("totalD").textContent = D;
+
+      document.getElementById("pillA").textContent = `A: ${A}`;
+      document.getElementById("pillB").textContent = `B: ${B}`;
+      document.getElementById("pillC").textContent = `C: ${C}`;
+      document.getElementById("pillD").textContent = `D: ${D}`;
+
+      const abcBalanced = (A === B) && (B === C);
+      const abcdBalanced = abcBalanced && (C === D);
+
+      // Print buttons
+      document.getElementById("print1Btn").disabled = !abcBalanced;
+      document.getElementById("print2Btn").disabled = !abcBalanced;
+
+      const banner = document.getElementById("balanceBanner");
+      const msg = document.getElementById("balanceMsg");
+      banner.classList.remove("balanced", "partial");
+
+      if (abcdBalanced) {
+        banner.classList.add("balanced");
+        msg.textContent = `ALL BALANCED (A = B = C = D = ${A}) — Ready for 1st & 2nd Print.`;
+      } else if (abcBalanced) {
+        banner.classList.add("partial");
+        msg.textContent = `1st Print READY (A = B = C = ${A}). Section D is ${D} — balance HK Handover or enter an explanation for 2nd Print.`;
+      } else {
+        msg.textContent = "NOT BALANCING — Sections A, B & C must balance to unlock 1st Print.";
+      }
+    }
+
+    function firstPrint() {
+      recalc();
+      if (document.getElementById("print1Btn").disabled) {
+        alert("Sections A, B & C must balance before the 1st Print (Night Audit).");
+        return;
+      }
+      switchTab("recon");
+      window.print();
+    }
+
+    function secondPrint() {
+      recalc();
+      const A = parseFloat(document.getElementById("totalA").textContent) || 0;
+      const B = parseFloat(document.getElementById("totalB").textContent) || 0;
+      const C = parseFloat(document.getElementById("totalC").textContent) || 0;
+      const D = parseFloat(document.getElementById("totalD").textContent) || 0;
+
+      if (!(A === B && B === C)) {
+        alert("Sections A, B & C must balance first.");
+        return;
+      }
+
+      if (C === D) {
+        savedExplanation = "";
+        document.getElementById("varianceExplainDisplay").classList.remove("has-text");
+        switchTab("recon");
+        window.print();
+      } else {
+        document.getElementById("explainPrompt").textContent =
+          `Sections A/B/C = ${A}, but Section D = ${D}. Please provide an explanation to proceed with the 2nd Print.`;
+        document.getElementById("varianceExplainInput").value = savedExplanation;
+        document.getElementById("explainError").textContent = "";
+        document.getElementById("explainModal").classList.add("open");
+        setTimeout(() => document.getElementById("varianceExplainInput").focus(), 80);
+      }
+    }
+
+    function closeExplainModal() {
+      document.getElementById("explainModal").classList.remove("open");
+    }
+
+    function confirmSecondPrintWithExplanation() {
+      const txt = document.getElementById("varianceExplainInput").value.trim();
+      if (!txt) {
+        document.getElementById("explainError").textContent = "An explanation is required before printing.";
+        return;
+      }
+      savedExplanation = txt;
+      document.getElementById("varianceExplainText").textContent = txt;
+      document.getElementById("varianceExplainDisplay").classList.add("has-text");
+      closeExplainModal();
+      switchTab("recon");
+      window.print();
+    }
+
+    function resetAll() {
+      if (!confirm("Clear all entries on both tabs?")) return;
+      document.querySelectorAll('.num-input:not([readonly]):not(#totalHotelRooms)').forEach(el => el.value = "0");
+      document.querySelectorAll('.room-note, .explain-table input').forEach(el => el.value = "");
+      document.querySelectorAll('.check-list input[type="checkbox"]').forEach(el => el.checked = false);
+      savedExplanation = "";
+      document.getElementById("varianceExplainDisplay").classList.remove("has-text");
+      document.getElementById("gsaBody").innerHTML = "";
+      for (let i = 0; i < 6; i++) addGsaRow();
+      setToday();
+      recalc();
+    }
+
+    function togglePinLock() {
+      if (unlocked) {
+        unlocked = false;
+        document.getElementById("totalHotelRooms").disabled = true;
+        document.getElementById("pinLockBtn").textContent = "PIN: Locked";
+        document.getElementById("pinLockBtn").classList.remove("unlocked");
+      } else {
+        document.getElementById("pinInput").value = "";
+        document.getElementById("pinError").textContent = "";
+        document.getElementById("pinModal").classList.add("open");
+        setTimeout(() => document.getElementById("pinInput").focus(), 80);
+      }
+    }
+
+    function closePin() { document.getElementById("pinModal").classList.remove("open"); }
+
+    function verifyPin() {
+      if (document.getElementById("pinInput").value.trim() === MANAGER_PIN) {
+        unlocked = true;
+        document.getElementById("totalHotelRooms").disabled = false;
+        document.getElementById("pinLockBtn").textContent = "PIN: Unlocked";
+        document.getElementById("pinLockBtn").classList.add("unlocked");
+        closePin();
+      } else {
+        document.getElementById("pinError").textContent = "Incorrect PIN.";
+      }
+    }
+
+    function syncDates() {
+      const dbs = document.getElementById("reportDate").value;
+      document.getElementById("hkRefDbsDate").value = dbs;
+    }
+
+    function setToday() {
+      const d = new Date();
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      document.getElementById("reportDate").value = iso;
+      document.getElementById("hkDateCleaned").value = iso;
+      document.getElementById("hkDay").value = d.toLocaleDateString("en-ZA", { weekday: "long" });
+      syncDates();
+    }
+
+    document.getElementById("pinInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") verifyPin();
+      if (e.key === "Escape") closePin();
+    });
+
+    // Init
+    for (let i = 0; i < 6; i++) addGsaRow();
+    setToday();
+    recalc();
+  </script>
+</body>
+</html>
